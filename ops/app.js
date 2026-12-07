@@ -17,6 +17,30 @@
     { label: "B站学习网站", value: 32, accent: "muted", tag: "未入摘录表" }
   ];
 
+  /* dP狸小红书：只画页面上有文字标签的占比。柱长相对 100，不补未显示的年龄余量，也不编小时观看。 */
+  var DPLI_XHS_SOURCE = [
+    { label: "搜索", value: 81, display: "81%", accent: "green" },
+    { label: "个人主页", value: 4, display: "4%", accent: "muted" },
+    { label: "其他来源", value: 15, display: "15%", accent: "green" }
+  ];
+
+  var DPLI_XHS_AGE = [
+    { label: "<18", value: 3, display: "3%", accent: "muted" },
+    { label: "18-24", value: 37, display: "37%", accent: "green" },
+    { label: "25-34", value: 37, display: "37%", accent: "green" },
+    { label: "35-44", value: 12, display: "12%", accent: "green" },
+    { label: ">44", value: 9, display: "9%", accent: "green" }
+  ];
+
+  var DPLI_XHS_REGION = [
+    { label: "南京", value: 36, display: "36%", accent: "green" },
+    { label: "上海", value: 7, display: "7%", accent: "green" },
+    { label: "北京", value: 4, display: "4%", accent: "green" },
+    { label: "杭州", value: 4, display: "4%", accent: "green" },
+    { label: "广州", value: 4, display: "4%", accent: "green" },
+    { label: "苏州", value: 3, display: "3%", accent: "muted" }
+  ];
+
   var ERLIU_DATA = [
     { label: "万能鸵鸟驯养指南", value: 161, accent: "green" },
     { label: "潮水和浴缸", value: 105, accent: "green" },
@@ -66,6 +90,13 @@
     return COLORS[accent] || COLORS.green;
   }
 
+  function itemValueText(item) {
+    if (item.display !== undefined && item.display !== null && item.display !== "") {
+      return String(item.display);
+    }
+    return String(item.value);
+  }
+
   function el(tag, attrs, text) {
     var node = document.createElementNS(SVG_NS, tag);
     if (attrs) {
@@ -91,7 +122,9 @@
     var maxValue = opts.maxValue || Math.max.apply(null, items.map(function (d) { return d.value; }));
     if (maxValue <= 0) maxValue = 1;
 
-    var svgWidth = isCompact ? 360 : 760;
+    /* Match the viewBox to the card so 13px labels stay 13px when two charts share a row. */
+    var measured = container.getBoundingClientRect().width;
+    var svgWidth = measured > 280 ? Math.round(measured) : (isCompact ? 360 : 720);
     var rowHeight = isCompact ? 54 : 38;
     var topPad = isCompact ? 8 : 16;
     var bottomPad = isCompact ? 8 : 26;
@@ -137,7 +170,7 @@
             "font-weight": "600",
             "font-family": FONT_MONO,
             "text-anchor": "end"
-          }, item.value)
+          }, itemValueText(item))
         );
 
         g.appendChild(
@@ -167,10 +200,13 @@
       });
     } else {
       /* Desktop two-column layout: right-aligned labels + grid + bars + value labels */
-      var labelColW = opts.labelWidth || 215;
-      var valueColW = 68;
-      var chartX = labelColW + 14;
-      var chartW = svgWidth - chartX - valueColW;
+      var labelColW = Math.min(
+        opts.labelWidth || 215,
+        Math.max(72, Math.round(svgWidth * 0.38))
+      );
+      var valueColW = 64;
+      var chartX = labelColW + 12;
+      var chartW = Math.max(80, svgWidth - chartX - valueColW);
       var barHeight = opts.barHeight || 20;
 
       /* Subtle vertical guide lines (0%, 25%, 50%, 75%, 100%) */
@@ -198,7 +234,7 @@
           fill: COLORS.inkMuted,
           "font-size": "11",
           "font-family": FONT_MONO
-        }, "0")
+        }, opts.axisStartLabel || "0")
       );
 
       svg.appendChild(
@@ -209,7 +245,7 @@
           "font-size": "11",
           "font-family": FONT_MONO,
           "text-anchor": "end"
-        }, String(maxValue))
+        }, opts.axisEndLabel || String(maxValue))
       );
 
       items.forEach(function (item, idx) {
@@ -267,7 +303,7 @@
             "font-size": "13",
             "font-weight": "600",
             "font-family": FONT_MONO
-          }, String(item.value))
+          }, itemValueText(item))
         );
 
         /* Optional inline sub-note for very short bars */
@@ -388,8 +424,32 @@
       labelWidth: 205
     });
 
+    renderHorizontalBarChart("chart-dpli-xhs-source", DPLI_XHS_SOURCE, {
+      ariaLabel: "近30日观看来源：搜索 81%，个人主页 4%，其他来源 15%",
+      labelWidth: 120,
+      maxValue: 100,
+      axisStartLabel: "0%",
+      axisEndLabel: "100%"
+    });
+
+    renderHorizontalBarChart("chart-dpli-xhs-age", DPLI_XHS_AGE, {
+      ariaLabel: "粉丝年龄分布：小于18岁 3%，18-24岁 37%，25-34岁 37%，35-44岁 12%，44岁以上 9%。标签合计 98%，其余 2% 页面未显示",
+      labelWidth: 88,
+      maxValue: 100,
+      axisStartLabel: "0%",
+      axisEndLabel: "100%"
+    });
+
+    renderHorizontalBarChart("chart-dpli-xhs-region", DPLI_XHS_REGION, {
+      ariaLabel: "粉丝地域分布：南京 36%，上海 7%，北京 4%，杭州 4%，广州 4%，苏州 3%",
+      labelWidth: 72,
+      maxValue: 100,
+      axisStartLabel: "0%",
+      axisEndLabel: "100%"
+    });
+
     renderHorizontalBarChart("chart-erliu", ERLIU_DATA, {
-      ariaLabel: "二流观众其余 11 条可见笔记点赞柱状图（不含置顶毕赞帖）",
+      ariaLabel: "二流观众其余 11 条可见笔记点赞柱状图（不含置顶毕赣帖）",
       labelWidth: 215
     });
 
@@ -484,6 +544,8 @@
           /* Ignore restricted history updates under strict file:// contexts */
         }
       }
+      /* Hidden panels report 0 width; redraw once the chosen panel is visible. */
+      renderAllCharts();
     });
 
     /* Support direct hash deep-linking (#dpli, #erliu, #nuomi) */
@@ -511,15 +573,13 @@
     renderAllCharts();
 
     var resizeTimer = null;
-    var lastCompact = window.innerWidth <= 600;
+    var lastWidth = window.innerWidth;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        var nowCompact = window.innerWidth <= 600;
-        if (nowCompact !== lastCompact) {
-          lastCompact = nowCompact;
-          renderAllCharts();
-        }
+        if (Math.abs(window.innerWidth - lastWidth) < 24) return;
+        lastWidth = window.innerWidth;
+        renderAllCharts();
       }, 150);
     });
   }
