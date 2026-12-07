@@ -745,7 +745,7 @@ button {
   line-height: 1.5;
 }
 
-/* 二流观众 置顶毕赞单独聚焦卡 */
+/* 二流观众 置顶毕赣单独聚焦卡 */
 .spotlight-card {
   display: flex;
   align-items: center;
@@ -854,6 +854,13 @@ button {
 .block-meta-badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -905,12 +912,20 @@ button {
   padding-bottom: 13px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
 
 .profile-meta-row strong {
   color: var(--ink);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.profile-bio {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--body);
 }
 
 .stat-grid {
@@ -960,6 +975,7 @@ button {
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -1182,6 +1198,14 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.data-table-wide {
+  min-width: 1280px;
+}
+
+.data-table-notes {
+  min-width: 760px;
+}
+
 .data-table thead th {
   text-align: left;
   padding: 11px 14px;
@@ -1234,6 +1258,16 @@ button {
 .data-table .delta-down {
   color: var(--alert);
   font-weight: 600;
+}
+
+.data-table .delta-up {
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.data-table .delta-none {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .data-table .col-flag {
@@ -1343,6 +1377,10 @@ button {
   color: var(--rust);
 }
 
+.metric-list-grid + .subsection-title {
+  margin-top: 18px;
+}
+
 .top3-notes {
   list-style: none;
   margin: 18px 0 0;
@@ -1446,6 +1484,7 @@ button {
   }
 
   .name-sign-wrap {
+    flex: none;
     max-width: none;
   }
 
@@ -1569,6 +1608,11 @@ button {
 
   .chart-panel {
     padding: 14px 12px;
+  }
+
+  .subsection-head {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .hero-kpi-grid {
